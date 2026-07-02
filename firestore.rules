@@ -1,0 +1,141 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isString(value) {
+      return value is string && value.size() > 0;
+    }
+
+    function isStringArray(value) {
+      return value is list
+        && value.size() > 0
+        && value.size() <= 10
+        && (value.size() < 1 || isString(value[0]))
+        && (value.size() < 2 || isString(value[1]))
+        && (value.size() < 3 || isString(value[2]))
+        && (value.size() < 4 || isString(value[3]))
+        && (value.size() < 5 || isString(value[4]))
+        && (value.size() < 6 || isString(value[5]))
+        && (value.size() < 7 || isString(value[6]))
+        && (value.size() < 8 || isString(value[7]))
+        && (value.size() < 9 || isString(value[8]))
+        && (value.size() < 10 || isString(value[9]));
+    }
+
+    function isPortfolioImage(image) {
+      return image is map
+        && image.keys().hasOnly(['url', 'category'])
+        && isString(image.url)
+        && isString(image.category);
+    }
+
+    function isPortfolioImages(value) {
+      return value is list
+        && value.size() > 0
+        && value.size() <= 10
+        && (value.size() < 1 || isPortfolioImage(value[0]))
+        && (value.size() < 2 || isPortfolioImage(value[1]))
+        && (value.size() < 3 || isPortfolioImage(value[2]))
+        && (value.size() < 4 || isPortfolioImage(value[3]))
+        && (value.size() < 5 || isPortfolioImage(value[4]))
+        && (value.size() < 6 || isPortfolioImage(value[5]))
+        && (value.size() < 7 || isPortfolioImage(value[6]))
+        && (value.size() < 8 || isPortfolioImage(value[7]))
+        && (value.size() < 9 || isPortfolioImage(value[8]))
+        && (value.size() < 10 || isPortfolioImage(value[9]));
+    }
+
+    function validDesignerCreate() {
+      return request.resource.data.keys().hasOnly([
+          'name',
+          'email',
+          'phone',
+          'location',
+          'bio',
+          'yearsExperience',
+          'priceRange',
+          'services',
+          'style',
+          'status',
+          'rating',
+          'reviewCount',
+          'portfolioImages',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name',
+          'email',
+          'phone',
+          'location',
+          'bio',
+          'yearsExperience',
+          'priceRange',
+          'services',
+          'style',
+          'status',
+          'rating',
+          'reviewCount',
+          'portfolioImages',
+          'createdAt'
+        ])
+        && isString(request.resource.data.name)
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && isString(request.resource.data.location)
+        && isString(request.resource.data.bio)
+        && request.resource.data.yearsExperience is int
+        && request.resource.data.yearsExperience >= 0
+        && isString(request.resource.data.priceRange)
+        && isStringArray(request.resource.data.services)
+        && isString(request.resource.data.style)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rating == 0
+        && request.resource.data.reviewCount == 0
+        && isPortfolioImages(request.resource.data.portfolioImages)
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function validCallbackCreate() {
+      return request.resource.data.keys().hasOnly([
+          'designerId',
+          'name',
+          'phone',
+          'city',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'designerId',
+          'name',
+          'phone',
+          'city',
+          'status',
+          'createdAt'
+        ])
+        && (request.resource.data.designerId == null || request.resource.data.designerId is string)
+        && isString(request.resource.data.name)
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && isString(request.resource.data.city)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /designers/{designerId} {
+      allow read: if resource.data.status == 'approved';
+      allow create: if validDesignerCreate();
+      allow update, delete: if false;
+    }
+
+    match /callbackRequests/{requestId} {
+      allow create: if validCallbackCreate();
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
