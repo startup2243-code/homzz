@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -226,25 +227,18 @@ export default function Home() {
             className="relative"
           >
             <div
-              className="aspect-[4/3] rounded-2xl border border-white/70 bg-gradient-to-br from-white via-cream-light to-secondary/40 p-4 shadow-2xl shadow-primary/15"
+              className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-2xl shadow-primary/15"
               aria-label="Living room interior preview"
               role="img"
             >
-              <div className="flex h-full flex-col justify-end overflow-hidden rounded-xl bg-gradient-to-br from-primary/15 via-accent/20 to-white p-5">
-                <div className="mb-7 h-24 rounded-xl bg-white/80 shadow-lg" />
-                <div className="grid grid-cols-[1fr_0.65fr] gap-4">
-                  <div className="h-24 rounded-xl bg-primary/75 shadow-lg" />
-                  <div className="h-24 rounded-xl bg-accent/80 shadow-lg" />
-                </div>
-              </div>
-            </div>
-            <div className="absolute -bottom-5 left-5 rounded-xl bg-white px-4 py-3 shadow-xl">
-              <p className="text-xs font-semibold uppercase text-primary">
-                500+ designers
-              </p>
-              <p className="text-sm font-semibold text-text-dark">
-                Ready to help you build better
-              </p>
+              <Image
+                src="/images/hero-bg.webp"
+                alt="Modern living room interior"
+                fill
+                priority
+                sizes="(min-width: 1024px) 46vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </motion.div>
         </div>
